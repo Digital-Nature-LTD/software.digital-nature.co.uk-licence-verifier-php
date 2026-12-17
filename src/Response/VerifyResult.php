@@ -33,10 +33,19 @@ final class VerifyResult
      * @var TrialGrant[]
      */
     public array $trials;
+    /**
+     * How many of each add-on in `addons` that is sold BY THE UNIT the licence
+     * holds, keyed by slug. An add-on that isn't listed is one. Empty when
+     * none, and from a verify service older than quantities.
+     *
+     * @var array<string, int>
+     */
+    public array $addonQuantities;
 
     /**
      * @param string[] $addons
      * @param TrialGrant[] $trials
+     * @param array<string, int> $addonQuantities
      */
     public function __construct(
         bool $valid,
@@ -46,7 +55,8 @@ final class VerifyResult
         ?string $expiresAt,
         ?string $package = null,
         array $addons = [],
-        array $trials = []
+        array $trials = [],
+        array $addonQuantities = []
     ) {
         $this->valid = $valid;
         $this->licenceKey = $licenceKey;
@@ -56,5 +66,6 @@ final class VerifyResult
         $this->package = $package;
         $this->addons = $addons;
         $this->trials = $trials;
+        $this->addonQuantities = $addonQuantities;
     }
 }

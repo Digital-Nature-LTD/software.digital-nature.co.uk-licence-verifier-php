@@ -53,12 +53,16 @@ $info = $verifier->info('XXXX-XXXX-XXXX-XXXX');
 $result->package; // 'club-platform', or null for an ordinary product
 $result->addons;  // ['club-platform-pitch-x-3'] — everything granted RIGHT NOW
 $result->trials;  // [TrialGrant { addon: 'club-platform-pitch-x-3', endsAt: '2026-10-17T09:00:00.000Z' }]
+$result->addonQuantities; // ['club-platform-facility' => 3] — how many of each add-on sold by the unit
 ```
 
 - `addons` never includes a free trial that has ended, so gating on `addons`
   alone already enforces a trial's end.
 - `trials` says which of `addons` are on a trial and when each stops — for
   "N days left". Empty when none, and from a verify service older than trials.
+- `addonQuantities` says how many of each add-on sold BY THE UNIT the licence
+  holds. Any add-on in `addons` that isn't listed is one. Empty when none, and
+  from a verify service older than quantities.
 - A cached result is never kept past the soonest trial end.
 
 ## Options
