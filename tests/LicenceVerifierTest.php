@@ -131,6 +131,30 @@ class LicenceVerifierTest extends TestCase
         $this->assertCount(2, $http->requests);
     }
 
+    public function testVerifyCarriesAddonQuantitiesKeepingOnlyWholeNumbersOfOneOrMore(): void
+    {
+        $base = [
+            'valid' => true, 'licence_key' => 'ABC-123', 'product_slug' => 'club-platform',
+            'status' => 'active', 'expires_at' => null, 'package' => 'club-platform', 'addons' => ['facilities'],
+        ];
+        $client = $this->makeClient(200, $base + ['addon_quantities' => ['facilities' => 3, 'bad' => 0, 'half' => 1.5]]);
+        $this->assertSame(['facilities' => 3], $client->verify('ABC-123')->addonQuantities);
+
+        // An older verify service omits it.
+        $this->assertSame([], $this->makeClient(200, $base)->verify('ABC-123')->addonQuantities);
+    }
+
+    public function testInfoCarriesAddonQuantities(): void
+    {
+        $client = $this->makeClient(200, [
+            'licence_key' => 'ABC-123', 'product_slug' => 'club-platform', 'status' => 'active',
+            'expires_at' => null, 'activation_limit' => 5, 'activations_used' => 1,
+            'domains' => [], 'addons' => ['facilities'], 'addon_quantities' => ['facilities' => 2],
+        ]);
+
+        $this->assertSame(['facilities' => 2], $client->info('ABC-123')->addonQuantities);
+    }
+
     public function testInfoCarriesPackageAndAddons(): void
     {
         $client = $this->makeClient(200, [

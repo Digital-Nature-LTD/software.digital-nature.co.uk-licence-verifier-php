@@ -67,7 +67,8 @@ class LicenceVerifier
                 isset($cached['expires_at']) ? (string) $cached['expires_at'] : null,
                 isset($cached['package']) ? (string) $cached['package'] : null,
                 isset($cached['addons']) ? (array) $cached['addons'] : [],
-                $this->mapTrials($cached)
+                $this->mapTrials($cached),
+                $this->mapQuantities($cached)
             );
         }
 
@@ -85,7 +86,8 @@ class LicenceVerifier
             // the same existence check before it could read them.
             isset($data['package']) ? (string) $data['package'] : null,
             isset($data['addons']) ? (array) $data['addons'] : [],
-            $this->mapTrials($data)
+            $this->mapTrials($data),
+            $this->mapQuantities($data)
         );
     }
 
@@ -175,8 +177,27 @@ class LicenceVerifier
             $domains,
             isset($data['package']) ? (string) $data['package'] : null,
             isset($data['addons']) ? (array) $data['addons'] : [],
-            $this->mapTrials($data)
+            $this->mapTrials($data),
+            $this->mapQuantities($data)
         );
+    }
+
+    /**
+     * How many of each per-unit add-on, defaulted to [] for a verify service
+     * older than quantities. Only whole numbers of 1 or more are kept.
+     *
+     * @param array<mixed> $data
+     * @return array<string, int>
+     */
+    private function mapQuantities(array $data): array
+    {
+        $quantities = [];
+        foreach ((array) ($data['addon_quantities'] ?? []) as $slug => $q) {
+            if (is_int($q) && $q >= 1) {
+                $quantities[(string) $slug] = $q;
+            }
+        }
+        return $quantities;
     }
 
     /**
